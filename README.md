@@ -4,11 +4,15 @@ Research project website for urban Gaussian instance grouping and downstream sem
 
 ## Website
 
-Intended URL: https://pythonxpy.github.io/urban-gaussian-grouping/
+[Project website](https://pythonxpy.github.io/urban-gaussian-grouping/) · [Research code](https://github.com/pythonxpy/urban-gaussian-grouping-code)
 
 A buildless static website: `index.html`, `style.css`, `app.js`, `data.js`, and `assets/`. No server-side account, training runtime, or AutoDL connection is needed. Local preview: `python -m http.server 8080`, then open http://localhost:8080/.
 
 ## Contents
+
+The opening comparison pairs the original aerial view and instance rendering for Block 3, frame 0027. Selected cases link into the full viewer. They illustrate identifiable visual features, and the complete set of evaluation views remains available.
+
+The camera-view gallery shows offline planned paths in Block 4 (task 01, camera 0379), Block 2 (task 69, camera 0461), and Block 3 (task 14, camera 0033). All five paths in each image use the same camera. The earlier three-configuration Block 4 demonstration is available separately below this gallery.
 
 - All 48 frozen annotated views from three MatrixCity blocks, with eight original comparison panels each.
 - Accessible comparison slider, scene/frame/method selectors, full-panel gallery and image lightbox.

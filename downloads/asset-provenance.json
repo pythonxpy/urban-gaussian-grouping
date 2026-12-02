@@ -382,5 +382,23 @@
     "sha256": "67fdfe5c83eb900807accebd9460ad1ea6b7002b6d315cafa39a15673cc8c333",
     "output": "reconstruction.webp",
     "transform": "resize and WebP encoding only"
+  },
+  {
+    "source": "block2_task69_camera0461_panels/block2_task69_0461_gaussian.png",
+    "sha256": "28f6bd4e17571db311333b2a53361b238105258e5d7e5bbec9e220e4faff28b4",
+    "output": "nav/b2-task69-c0461.png",
+    "transform": "Original borderless Gaussian-rendering panel with offline path projections."
+  },
+  {
+    "source": "block3_task14_camera0033_panels/block3_task14_0033_gaussian.png",
+    "sha256": "8c8ab117b1e71104643f615fada710525a434e97659bfe82bf4a674ec3c6531e",
+    "output": "nav/b3-task14-c0033.png",
+    "transform": "Original borderless Gaussian-rendering panel with offline path projections."
+  },
+  {
+    "source": "block4_task01_nine_borderless_panels/08_camera0379_gaussian.png",
+    "sha256": "b3b13018b01d29826a1858922c546c9e66e7dc632768ebc67e51b46c202398c5",
+    "output": "nav/b4-task01-c0379.png",
+    "transform": "Original borderless Gaussian-rendering panel with offline path projections."
   }
 ]

@@ -1,7 +1,7 @@
 'use strict';
 const D=window.RESEARCH_DATA;
 const $=id=>document.getElementById(id);
-const labels={rgb:'输入 RGB',gt:'冻结人工标注',gg:'GG 适配基线',global:'全图方法',ours:'本文方法 · 全图＋局部',ours_clip:'本文方法＋OpenCLIP',gaga:'GaGa＋OpenCLIP',trace:'Trace3D 自动提取＋OpenCLIP',trace_raw:'Trace3D 原始实例（无类别过滤）'};
+const labels={rgb:'原始影像',gt:'人工标注',gg:'GG 适配基线',global:'仅全图监督',ours:'本文方法 · 全图＋局部',ours_clip:'本文方法＋OpenCLIP',gaga:'GaGa＋OpenCLIP',trace:'Trace3D 自动提取＋OpenCLIP',trace_raw:'Trace3D 原始实例'};
 let block='3',frameIndex=0;
 const source=m=>`assets/views/b${block}/${D.frames[block][frameIndex]}-${m}.webp`;
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>{const yes=b.dataset[key]===String(value);b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes));});}
@@ -11,7 +11,14 @@ function updateImages(){
  $('frame-count').textContent=`${frameIndex+1} / ${D.frames[block].length}`;$('frame-select').value=String(frameIndex);
  if(!$('all-methods').hidden)renderGrid();
 }
-function setBlock(b){block=String(b);frameIndex=0;active('#scene-tabs button','block',block);$('frame-select').replaceChildren(...D.frames[block].map((f,i)=>{const o=document.createElement('option');o.value=i;o.textContent=f;return o;}));updateImages();}
+function setBlock(b, frame) {
+  block = String(b);
+  frameIndex = Math.max(0, D.frames[block].indexOf(frame));
+  active('#scene-tabs button', 'block', block);
+  const options = D.frames[block].map((f, i) => new Option(f, i));
+  $('frame-select').replaceChildren(...options);
+  updateImages();
+}
 function renderGrid(){const box=$('all-methods');box.replaceChildren();for(const m of ['rgb','gt','gg','global','ours','gaga','trace','trace_raw']){const fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');img.src=source(m);img.alt=`Block${block} ${D.frames[block][frameIndex]} ${labels[m]}`;img.loading='lazy';img.tabIndex=0;cap.textContent=labels[m];img.addEventListener('click',()=>zoom(img));img.addEventListener('keydown',e=>{if(e.key==='Enter')zoom(img)});fig.append(img,cap);box.append(fig);}}
 document.querySelectorAll('#scene-tabs button').forEach(b=>b.addEventListener('click',()=>setBlock(b.dataset.block)));
 $('frame-select').addEventListener('change',e=>{frameIndex=Number(e.target.value);updateImages()});
@@ -27,4 +34,32 @@ document.querySelectorAll('#task-tabs button').forEach(b=>b.addEventListener('cl
 function zoom(img){$('lightbox-image').src=img.src;$('lightbox-image').alt=img.alt;$('lightbox-caption').textContent=img.alt;$('lightbox').showModal();}
 document.querySelectorAll('.failure-grid img,.nav-figure img,.detail-image').forEach(img=>{img.tabIndex=0;img.addEventListener('click',()=>zoom(img));img.addEventListener('keydown',e=>{if(e.key==='Enter')zoom(img)})});
 $('close-lightbox').addEventListener('click',()=>$('lightbox').close());$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').close()});
-setBlock('3');results('3');
+const routeCases = {
+  '2': {task:'69',camera:'0461',story:'沿途的转弯位置有所不同。各条路径在终点前汇合，沿同一段直线接近终点。'},
+  '3': {task:'14',camera:'0033',story:'多种配置在俯视图中有较长的重叠段。关闭不确定性后，路径在接近终点时出现可见的侧向偏移。'},
+  '4': {task:'01',camera:'0379',story:'多条路径从相同起点出发，在前段选择不同的转弯位置。'}
+};
+function showRoute(b) {
+  const {task,camera,story} = routeCases[b];
+  active('.route-choices button', 'routeCase', b);
+  const image = $('route-case-image');
+  image.src = 'assets/nav/b' + b + '-task' + task + '-c' + camera + '.png';
+  image.alt = 'Block ' + b + ' 任务 ' + task + '，相机 ' + camera + ' 的三维路径投影';
+  $('route-case-caption').textContent = 'Block ' + b + ' · Task ' + task + ' · Camera ' + camera;
+  $('route-story').textContent = story;
+}
+document.querySelectorAll('[data-example-block]').forEach(link => {
+  link.addEventListener('click', () => {
+    $('left-method').value = 'global';
+    $('right-method').value = 'ours';
+    setBlock(link.dataset.exampleBlock,link.dataset.exampleFrame);
+  });
+});
+document.querySelector('[data-example-route]').addEventListener('click', () => showRoute('4'));
+document.querySelectorAll('[data-route-case]').forEach(button => {
+  button.addEventListener('click', () => showRoute(button.dataset.routeCase));
+});
+document.querySelector('.route-zoom').addEventListener('click', () => zoom($('route-case-image')));
+$('cover-range').addEventListener('input', e => $('cover-image').style.setProperty('--reveal', e.target.value + '%'));
+setBlock('3', '0027');
+results('3');
